@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kitiya — Content Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0D0D0D;
+  --bg2: #111111;
+  --card: #161616;
+  --orange: #FF5C00;
+  --orange2: #FF8C42;
+  --yellow: #FFD166;
+  --white: #F0EDE6;
+  --muted: #666;
+  --border: #222;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Space Grotesk', 'Noto Sans Thai', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CURSOR */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--orange);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: normal;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--orange);
+  border-radius: 50%;
+  position: fixed; pointer-events: none; z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: all 0.12s ease;
+  opacity: 0.5;
+}
+body:hover .cursor { opacity: 1; }
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  pointer-events: none; z-index: 1;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 20px 40px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.nav-logo {
+  font-family: 'Space Mono', monospace;
+  font-size: 14px;
+  color: var(--orange);
+  letter-spacing: 0.05em;
+}
+.nav-links { display: flex; gap: 28px; list-style: none; }
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: color 0.2s;
+  font-family: 'Space Mono', monospace;
+}
+.nav-links a:hover { color: var(--orange); }
+.nav-badge {
+  padding: 8px 18px;
+  background: var(--orange);
+  color: #000;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  font-family: 'Space Mono', monospace;
+  transition: background 0.2s;
+}
+.nav-badge:hover { background: var(--orange2); }
+
+/* MARQUEE */
+.marquee-wrap {
+  position: fixed; top: 56px; left: 0; right: 0; z-index: 99;
+  overflow: hidden;
+  background: var(--orange);
+  padding: 6px 0;
+  display: flex;
+}
+.marquee-track {
+  display: flex; gap: 0;
+  animation: marquee 18s linear infinite;
+  white-space: nowrap;
+}
+.marquee-track span {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #000;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0 32px;
+}
+.marquee-track span::after {
+  content: '★';
+  margin-left: 32px;
+  opacity: 0.5;
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* HERO */
+#hero {
+  min-height: 100vh;
+  padding: 160px 40px 80px;
+  position: relative;
+  display: block;
+}
+.hero-left { position: relative; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 32px;
+}
+.hero-tag::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.7); } }
+.hero-name {
+  font-size: clamp(52px, 9vw, 130px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  margin-bottom: 8px;
+}
+.hero-name .orange { color: var(--orange); }
+.hero-name .stroke {
+  -webkit-text-stroke: 1.5px var(--white);
+  color: transparent;
+}
+.hero-role {
+  font-family: 'Space Mono', monospace;
+  font-size: clamp(13px, 1.8vw, 18px);
+  color: var(--muted);
+  margin-bottom: 40px;
+  letter-spacing: 0.04em;
+}
+.hero-role em { color: var(--orange); font-style: normal; }
+.hero-desc {
+  max-width: 440px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.hero-right {
+  display: flex; flex-direction: column;
+  align-items: flex-end; gap: 24px;
+  padding-bottom: 8px;
+}
+.hero-stat {
+  text-align: right;
+}
+.hero-stat-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--orange);
+  line-height: 1;
+}
+.hero-stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero-scroll {
+  position: absolute; bottom: 40px; left: 40px;
+  display: flex; align-items: center; gap: 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.scroll-line {
+  width: 48px; height: 1px;
+  background: var(--muted);
+  position: relative; overflow: hidden;
+}
+.scroll-line::after {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: var(--orange);
+  animation: scanline 2s ease-in-out infinite;
+}
+@keyframes scanline { to { left: 100%; } }
+
+/* SECTION BASE */
+section { padding: 100px 40px; position: relative; }
+.sec-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--orange);
+  letter-spacing: 0.2em;
+  margin-bottom: 12px;
+}
+.sec-title {
+  font-size: clamp(28px, 5vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin-bottom: 48px;
+}
+.sec-title .stroke {
+  -webkit-text-stroke: 1px var(--white);
+  color: transparent;
+}
+.sec-line {
+  width: 100%; height: 1px;
+  background: var(--border);
+  margin-bottom: 100px;
+}
+
+/* SKILLS */
+#skills { background: var(--bg); }
+.skills-bento {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-auto-rows: minmax(120px, auto);
+  gap: 10px;
+}
+.sk {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 24px 20px;
+  transition: border-color 0.2s, transform 0.2s;
+  position: relative; overflow: hidden;
+}
+.sk::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--orange) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sk:hover { border-color: var(--orange); transform: translateY(-3px); }
+.sk:hover::before { opacity: 0.06; }
+.sk-icon {
+  font-size: 28px; margin-bottom: 12px;
+  position: relative; z-index: 1;
+}
+.sk-name {
+  font-size: 13px; font-weight: 700;
+  margin-bottom: 4px; position: relative; z-index: 1;
+  letter-spacing: -0.01em;
+}
+.sk-desc { font-size: 12px; color: var(--muted); line-height: 1.5; position: relative; z-index: 1; }
+.sk-c2 { grid-column: span 2; }
+.sk-c3 { grid-column: span 3; }
+.sk-accent { border-color: var(--orange); }
+.sk-accent .sk-name { color: var(--orange); }
+
+/* PORTFOLIO */
+#portfolio { background: var(--bg2); }
+.filter-row {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 40px;
+}
+.ftab {
+  padding: 8px 18px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: none;
+  transition: all 0.18s;
+}
+.ftab.active, .ftab:hover { background: var(--orange); color: #000; border-color: var(--orange); }
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 10px;
+}
+.work {
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.22s;
+  cursor: none;
+}
+.work:hover { border-color: var(--orange); transform: scale(1.015); }
+.work-c4 { grid-column: span 4; }
+.work-c6 { grid-column: span 6; }
+.work-c8 { grid-column: span 8; }
+.work-thumb {
+  aspect-ratio: 16/10;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 44px;
+  position: relative; overflow: hidden;
+}
+/* glitch stripes on hover */
+.work:hover .work-thumb::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0px,
+    transparent 3px,
+    rgba(255,92,0,0.07) 3px,
+    rgba(255,92,0,0.07) 4px
+  );
+  pointer-events: none;
+}
+.work-thumb-emoji { position: relative; z-index: 1; }
+.work-body { padding: 18px 20px; }
+.work-cat {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--orange);
+  margin-bottom: 6px;
+}
+.work-title {
+  font-size: 16px; font-weight: 700;
+  letter-spacing: -0.01em; margin-bottom: 5px;
+  line-height: 1.25;
+}
+.work-desc { font-size: 12px; color: var(--muted); line-height: 1.55; }
+.work-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 12px; }
+.wtag {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px; letter-spacing: 0.08em;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  text-transform: uppercase;
+}
+/* bg gradients */
+.g1 { background: linear-gradient(135deg,#1a0a00,#3d1500); }
+.g2 { background: linear-gradient(135deg,#0d0d0d,#1a0800); }
+.g3 { background: linear-gradient(135deg,#0d0014,#1a0028); }
+.g4 { background: linear-gradient(135deg,#001408,#002d14); }
+.g5 { background: linear-gradient(135deg,#001428,#00283c); }
+.g6 { background: linear-gradient(135deg,#140a00,#2d1a00); }
+
+/* CONTACT */
+#contact { background: var(--bg); }
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border);
+}
+.contact-left {
+  padding: 60px 48px;
+  border-right: 1px solid var(--border);
+}
+.contact-big {
+  font-size: clamp(32px,5vw,64px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 20px;
+}
+.contact-big .orange { color: var(--orange); }
+.contact-sub { color: var(--muted); font-size: 14px; line-height: 1.7; max-width: 360px; }
+.contact-right { padding: 60px 48px; }
+.clink {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: var(--white);
+  transition: color 0.2s;
+  cursor: none;
+}
+.clink:first-child { border-top: 1px solid var(--border); }
+.clink:hover { color: var(--orange); }
+.clink:hover .clink-arrow { transform: translate(4px,-4px); }
+.clink-icon {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--muted); width: 80px;
+}
+.clink-val { font-size: 14px; font-weight: 500; flex: 1; }
+.clink-arrow {
+  font-size: 18px; transition: transform 0.2s;
+  color: var(--muted);
+}
+.clink:hover .clink-arrow { color: var(--orange); }
+
+/* FOOTER */
+footer {
+  padding: 24px 40px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.ft-left {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; color: var(--muted); letter-spacing: 0.05em;
+}
+.ft-right {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; color: var(--muted);
+}
+.ft-right span { color: var(--orange); }
+
+/* MODAL */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.92); z-index: 500;
+  justify-content: center; align-items: center; padding: 20px;
+}
+.overlay.on { display: flex; }
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  width: 100%; max-width: 640px;
+  max-height: 90vh; overflow-y: auto;
+  position: relative;
+}
+.modal-close {
+  position: absolute; top: 14px; right: 18px;
+  background: none; border: none;
+  color: var(--muted); font-size: 22px;
+  cursor: none; line-height: 1; transition: color 0.2s;
+}
+.modal-close:hover { color: var(--orange); }
+.modal-thumb { width: 100%; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; font-size: 56px; }
+.modal-body { padding: 28px 32px; }
+.modal-cat { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+.modal-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 14px; }
+.modal-desc { color: var(--muted); font-size: 13px; line-height: 1.75; }
+.modal-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+.meta-item { padding: 14px; background: var(--bg); border: 1px solid var(--border); }
+.meta-label { font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.meta-val { font-size: 13px; font-weight: 600; color: var(--white); }
+
+/* DECORATIVE ELEMENTS */
+.deco-cross {
+  display: inline-block;
+  font-size: 14px; color: var(--orange); opacity: 0.4;
+}
+.orange-bar {
+  width: 40px; height: 3px;
+  background: var(--orange);
+  margin-bottom: 20px;
+}
+
+/* EDIT MODE */
+.edit-btn {
+  position: fixed; bottom: 32px; right: 32px; z-index: 300;
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 22px;
+  background: var(--orange); color: #000;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  border: none; cursor: none;
+  transition: all 0.2s;
+  box-shadow: 0 4px 24px rgba(255,92,0,0.35);
+}
+.edit-btn:hover { background: var(--orange2); transform: translateY(-2px); }
+.edit-btn.active { background: #fff; color: #000; }
+
+body.edit-mode [contenteditable] {
+  outline: 1.5px dashed var(--orange);
+  outline-offset: 4px;
+  border-radius: 2px;
+  transition: background 0.15s;
+}
+body.edit-mode [contenteditable]:hover {
+  background: rgba(255,92,0,0.07);
+}
+body.edit-mode [contenteditable]:focus {
+  outline: 2px solid var(--orange);
+  background: rgba(255,92,0,0.1);
+}
+.edit-hint {
+  position: fixed; bottom: 32px; left: 32px; z-index: 300;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px; color: var(--muted);
+  letter-spacing: 0.08em;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.edit-hint.show { opacity: 1; }
+
+@media (max-width: 768px) {
+  nav { padding: 16px 20px; }
+  .nav-links, .nav-badge { display: none; }
+  section { padding: 72px 20px; }
+  #hero { grid-template-columns: 1fr; padding: 140px 20px 60px; }
+  .hero-right { flex-direction: row; justify-content: flex-start; }
+  .hero-scroll { display: none; }
+  .skills-bento { grid-template-columns: repeat(2,1fr); }
+  .sk-c2, .sk-c3 { grid-column: span 2; }
+  .work-c4, .work-c6, .work-c8 { grid-column: span 12; }
+  .contact-grid { grid-template-columns: 1fr; }
+  .contact-left { border-right: none; border-bottom: 1px solid var(--border); padding: 40px 24px; }
+  .contact-right { padding: 40px 24px; }
+  footer { flex-direction: column; gap: 6px; text-align: center; padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="curR"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">KP_PORTFOLIO.2025</div>
+  <ul class="nav-links">
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#portfolio">Works</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="mailto:fernfernq@gmail.com" class="nav-badge">Hire Me ↗</a>
+</nav>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="mq"></div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-tag" contenteditable="false" data-editable>Available for work · Content Creator</div>
+    <h1 class="hero-name">
+      <span class="orange">KI</span>TIYA<br>
+      <span class="stroke">POOMI</span><br>
+      PHATED
+    </h1>
+    <p class="hero-role" contenteditable="false" data-editable>
+      <em>Script</em> · <em>Storyboard</em> · <em>TikTok</em> · <em>Event</em> · <em>On-cam</em>
+    </p>
+    <p class="hero-desc" contenteditable="false" data-editable>
+      Content creator ที่ทำได้ครบทุก Phase — ตั้งแต่วางแผน เขียนสคริปต์
+      สตอรี่บอร์ด ออกกอง ไปจนถึงยืนหน้ากล้องเอง
+    </p>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll to explore
+  </div>
+</section>
+
+<div class="sec-line" style="margin:0 40px"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="skills-bento">
+    <div class="sk sk-c2 sk-accent">
+      <div class="sk-icon">🎯</div>
+      <div class="sk-name" contenteditable="false" data-editable>Content Strategy</div>
+      <div class="sk-desc" contenteditable="false" data-editable>วางแผน Content Calendar ครบทุก Platform</div>
+    </div>
+    <div class="sk sk-c2">
+      <div class="sk-icon">✍️</div>
+      <div class="sk-name" contenteditable="false" data-editable>Script Writing</div>
+      <div class="sk-desc" contenteditable="false" data-editable>สคริปต์ TikTok, YouTube, Event</div>
+    </div>
+    <div class="sk sk-c2">
+      <div class="sk-icon">🎬</div>
+      <div class="sk-name" contenteditable="false" data-editable>Storyboard</div>
+      <div class="sk-desc" contenteditable="false" data-editable>วาดผัง Shot ให้ทีมถ่ายทำเข้าใจ</div>
+    </div>
+    <div class="sk sk-c3">
+      <div class="sk-icon">📱</div>
+      <div class="sk-name" contenteditable="false" data-editable>TikTok Production</div>
+      <div class="sk-desc" contenteditable="false" data-editable>Concept → Edit → Post ครบ ให้ติด FYP</div>
+    </div>
+    <div class="sk sk-c3">
+      <div class="sk-icon">🎪</div>
+      <div class="sk-name" contenteditable="false" data-editable>Event Content</div>
+      <div class="sk-desc" contenteditable="false" data-editable>Content สำหรับงาน Event ทั้ง on-ground & online</div>
+    </div>
+    <div class="sk sk-c2">
+      <div class="sk-icon">🎤</div>
+      <div class="sk-name" contenteditable="false" data-editable>On-camera</div>
+      <div class="sk-desc" contenteditable="false" data-editable>MC · Host · Presenter · Reporter</div>
+    </div>
+    <div class="sk sk-c2">
+      <div class="sk-icon">📊</div>
+      <div class="sk-name" contenteditable="false" data-editable>Plan & Report</div>
+      <div class="sk-desc" contenteditable="false" data-editable>วิเคราะห์ Insights ทำ Report นำเสนอได้</div>
+    </div>
+    <div class="sk sk-c2">
+      <div class="sk-icon">🎥</div>
+      <div class="sk-name" contenteditable="false" data-editable>Field Production</div>
+      <div class="sk-desc" contenteditable="false" data-editable>ออกกอง ควบคุม Crew จัดการ Logistics</div>
+    </div>
+  </div>
+</section>
+
+<div class="sec-line" style="margin:0 40px"></div>
+
+<!-- PORTFOLIO -->
+<section id="portfolio">
+  <div class="filter-row">
+    <button class="ftab active" data-f="all">ALL</button>
+    <button class="ftab" data-f="event">Event</button>
+    <button class="ftab" data-f="script">Script / SB</button>
+    <button class="ftab" data-f="tiktok">TikTok</button>
+    <button class="ftab" data-f="plan">Plan / Report</button>
+    <button class="ftab" data-f="oncam">On-cam</button>
+  </div>
+
+  <div class="works-grid" id="wg">
+
+    <div class="work work-c8" data-c="event"
+      data-t="Launch Event แบรนด์ X"
+      data-cl="Event Content"
+      data-d="วางแผนและผลิตเนื้อหาทั้งหมดสำหรับงาน Product Launch ของแบรนด์ X รวมถึง Rundown, Script MC, Social Content ระหว่างงาน และ Recap Video มีผู้เข้าร่วมกว่า 500 คน"
+      data-tools="Canva · Premiere Pro · CapCut"
+      data-dur="3 สัปดาห์"
+      data-role="Content Lead"
+      data-res="Reach 50K+ · Engagement 12%"
+      data-g="g1" data-e="🎪">
+      <div class="work-thumb g1"><div class="work-thumb-emoji">🎪</div></div>
+      <div class="work-body">
+        <p class="work-cat" contenteditable="false" data-editable>Event Content</p>
+        <h3 class="work-title" contenteditable="false" data-editable>Launch Event แบรนด์ X</h3>
+        <p class="work-desc" contenteditable="false" data-editable>Script MC + Social + Recap Video · ผู้เข้าร่วม 500+ คน</p>
+        <div class="work-tags"><span class="wtag">Script</span><span class="wtag">Event</span><span class="wtag">Social</span></div>
+      </div>
+    </div>
+
+    <div class="work work-c4" data-c="tiktok"
+      data-t="TikTok Series: ชีวิตออฟฟิศ 5 EP"
+      data-cl="TikTok Video"
+      data-d="สร้างซีรีส์ TikTok 5 ตอน ธีมชีวิตออฟฟิศ ตั้งแต่ Concept เขียน Script สตอรี่บอร์ด ออกกอง จนถึง Edit ด้วยตัวเอง แต่ละตอนมียอดวิวเฉลี่ย 80K+"
+      data-tools="CapCut · TikTok · iPhone 15 Pro"
+      data-dur="2 สัปดาห์"
+      data-role="ทำทุกขั้นตอน"
+      data-res="400K+ views รวม · 3K+ followers"
+      data-g="g6" data-e="📱">
+      <div class="work-thumb g6"><div class="work-thumb-emoji">📱</div></div>
+      <div class="work-body">
+        <p class="work-cat" contenteditable="false" data-editable>TikTok Video</p>
+        <h3 class="work-title" contenteditable="false" data-editable>TikTok Series: ชีวิตออฟฟิศ</h3>
+        <p class="work-desc" contenteditable="false" data-editable>5 ตอน · 400K+ views รวม · ทำเองทุกขั้นตอน</p>
+        <div class="work-tags"><span class="wtag">Script</span><span class="wtag">Edit</span><span class="wtag">On-cam</span></div>
+      </div>
+    </div>
+
+    <div class="work work-c4" data-c="script"
+      data-t="Storyboard TVC 30 วินาที"
+      data-cl="Script / Storyboard"
+      data-d="วาด Storyboard สำหรับโฆษณา TVC 30 วินาทีของสินค้า FMCG พร้อมเขียน Script ทั้งภาษาไทยและอังกฤษ ผ่าน Approve ใน Round เดียว"
+      data-tools="Procreate · Google Docs"
+      data-dur="1 สัปดาห์"
+      data-role="Script Writer / SB Artist"
+      data-res="ผ่าน Approve ใน 1 Round"
+      data-g="g3" data-e="🎬">
+      <div class="work-thumb g3"><div class="work-thumb-emoji">🎬</div></div>
+      <div class="work-body">
+        <p class="work-cat" contenteditable="false" data-editable>Script / Storyboard</p>
+        <h3 class="work-title" contenteditable="false" data-editable>Storyboard TVC 30 วินาที</h3>
+        <p class="work-desc" contenteditable="false" data-editable>Script + Storyboard FMCG · Approve 1 Round</p>
+        <div class="work-tags"><span class="wtag">Storyboard</span><span class="wtag">TVC</span></div>
+      </div>
+    </div>
+
+    <div class="work work-c8" data-c="plan"
+      data-t="Content Plan Q1 + Monthly Report"
+      data-cl="แผนงาน / Report"
+      data-d="วางแผนเนื้อหาประจำไตรมาส Q1 สำหรับแบรนด์ Beauty ครอบคลุมทุก Platform พร้อมทำ Monthly Report วิเคราะห์ Insights และ Next Steps"
+      data-tools="Google Sheets · Notion · Meta Biz Suite"
+      data-dur="ต่อเนื่อง 3 เดือน"
+      data-role="Content Strategist"
+      data-res="Follower +18% · Reach +42% QoQ"
+      data-g="g4" data-e="📊">
+      <div class="work-thumb g4"><div class="work-thumb-emoji">📊</div></div>
+      <div class="work-body">
+        <p class="work-cat" contenteditable="false" data-editable>แผนงาน / Report</p>
+        <h3 class="work-title" contenteditable="false" data-editable>Content Plan Q1 + Monthly Report</h3>
+        <p class="work-desc" contenteditable="false" data-editable>ครอบคลุมทุก Platform · Follower +18% QoQ</p>
+        <div class="work-tags"><span class="wtag">Strategy</span><span class="wtag">Analytics</span><span class="wtag">Report</span></div>
+      </div>
+    </div>
+
+    <div class="work work-c6" data-c="oncam"
+      data-t="MC, Host & On-camera Talent"
+      data-cl="หน้ากล้อง / On-camera"
+      data-d="ออกหน้ากล้องในฐานะพิธีกรและ Host ให้กับงาน Event และ Content ออนไลน์ ทั้ง Live สด, Review สินค้า, Panel Discussion และ Reporter ออกกอง"
+      data-tools="—"
+      data-dur="10+ งาน"
+      data-role="On-cam Talent / MC"
+      data-res="Live ยอดผู้ชม 2K+"
+      data-g="g1" data-e="🎤">
+      <div class="work-thumb g1"><div class="work-thumb-emoji">🎤</div></div>
+      <div class="work-body">
+        <p class="work-cat" contenteditable="false" data-editable>หน้ากล้อง / On-camera</p>
+        <h3 class="work-title" contenteditable="false" data-editable>MC, Host & On-camera Talent</h3>
+        <p class="work-desc" contenteditable="false" data-editable>10+ งาน · Live ยอดผู้ชม 2K+</p>
+        <div class="work-tags"><span class="wtag">MC</span><span class="wtag">Live</span><span class="wtag">Host</span></div>
+      </div>
+    </div>
+
+    <div class="work work-c6" data-c="event"
+      data-t="Mini Documentary 3 ตอน"
+      data-cl="Field Production"
+      data-d="ออกกองถ่ายทำ Mini Documentary 3 ตอน ในต่างจังหวัด ทำหน้าที่ Producer ดูแล Crew ทั้งหมด ประสานงานสถานที่ จัดการ Logistics และดูแล Post-production"
+      data-tools="Sony FX3 · DJI Ronin · Premiere Pro"
+      data-dur="1 เดือน"
+      data-role="Field Producer"
+      data-res="YouTube 150K+ views"
+      data-g="g5" data-e="🎥">
+      <div class="work-thumb g5"><div class="work-thumb-emoji">🎥</div></div>
+      <div class="work-body">
+        <p class="work-cat" contenteditable="false" data-editable>Field Production</p>
+        <h3 class="work-title" contenteditable="false" data-editable>Mini Documentary 3 ตอน</h3>
+        <p class="work-desc" contenteditable="false" data-editable>Producer ออกกองต่างจังหวัด · YouTube 150K+</p>
+        <div class="work-tags"><span class="wtag">Field</span><span class="wtag">Producer</span><span class="wtag">Doc</span></div>
+      </div>
+    </div>
+
+    <div class="work work-c4" data-c="script"
+      data-t="YouTube Script Finance Channel 10+ EP"
+      data-cl="Script Writing"
+      data-d="เขียน Script ให้ Channel YouTube ด้าน Finance ต่อเนื่อง 10+ ตอน ความยาว 8-12 นาที/ตอน วิจัยข้อมูล เรียบเรียงให้เข้าใจง่ายและสนุก"
+      data-tools="Google Docs · Notion"
+      data-dur="3 เดือน"
+      data-role="Script Writer"
+      data-res="Sub เพิ่ม 5K ใน Quarter"
+      data-g="g5" data-e="✍️">
+      <div class="work-thumb g5"><div class="work-thumb-emoji">✍️</div></div>
+      <div class="work-body">
+        <p class="work-cat" contenteditable="false" data-editable>Script Writing</p>
+        <h3 class="work-title" contenteditable="false" data-editable>YouTube Script Finance 10+ EP</h3>
+        <p class="work-desc" contenteditable="false" data-editable>Finance content ที่สนุก เข้าใจง่าย Sub +5K</p>
+        <div class="work-tags"><span class="wtag">Script</span><span class="wtag">Finance</span></div>
+      </div>
+    </div>
+
+    <div class="work work-c4" data-c="tiktok"
+      data-t="TikTok Review Beauty Campaign"
+      data-cl="TikTok / Brand Content"
+      data-d="ผลิต TikTok Review สินค้า Beauty 8 ชิ้น สำหรับแบรนด์ ออกแบบ Hook ที่แข็งแกร่ง เขียน Caption CTA สูง ผลงานทุกชิ้นเข้า FYP"
+      data-tools="CapCut · TikTok Creator Center"
+      data-dur="1 เดือน"
+      data-role="Content Creator"
+      data-res="เฉลี่ย 120K views/คลิป · CVR 3.2%"
+      data-g="g2" data-e="💄">
+      <div class="work-thumb g2"><div class="work-thumb-emoji">💄</div></div>
+      <div class="work-body">
+        <p class="work-cat" contenteditable="false" data-editable>TikTok / Brand</p>
+        <h3 class="work-title" contenteditable="false" data-editable>TikTok Review Beauty Campaign</h3>
+        <p class="work-desc" contenteditable="false" data-editable>8 คลิป · ทุกชิ้นเข้า FYP · เฉลี่ย 120K views</p>
+        <div class="work-tags"><span class="wtag">TikTok</span><span class="wtag">Review</span></div>
+      </div>
+    </div>
+
+    <div class="work work-c4" data-c="plan"
+      data-t="Post-Event Report & Analysis"
+      data-cl="Report / Analytics"
+      data-d="จัดทำ Post-Event Report หลังงาน Music Festival ครอบคลุม Social Performance, PR Coverage, Influencer ROI และ Audience Insight พร้อม Recommendation สำหรับงานครั้งต่อไป"
+      data-tools="Meltwater · GA · Excel"
+      data-dur="2 สัปดาห์"
+      data-role="Content Analyst"
+      data-res="Deck นำเสนอ C-level 25 หน้า"
+      data-g="g6" data-e="📋">
+      <div class="work-thumb g6"><div class="work-thumb-emoji">📋</div></div>
+      <div class="work-body">
+        <p class="work-cat" contenteditable="false" data-editable>Report / Analytics</p>
+        <h3 class="work-title" contenteditable="false" data-editable>Post-Event Report Music Festival</h3>
+        <p class="work-desc" contenteditable="false" data-editable>วิเคราะห์ผลครบ · Deck C-level 25 หน้า</p>
+        <div class="work-tags"><span class="wtag">Analytics</span><span class="wtag">Event</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="sec-line" style="margin:0 40px"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid" style="grid-template-columns:1fr">
+    <div class="contact-right" style="padding:60px 48px">
+      <a href="mailto:fernfernq@gmail.com" class="clink">
+        <span class="clink-icon">Email</span>
+        <span class="clink-val">fernfernq@gmail.com</span>
+        <span class="clink-arrow">↗</span>
+      </a>
+      <a href="tel:0659546618" class="clink">
+        <span class="clink-icon">Phone</span>
+        <span class="clink-val">065 954 6618</span>
+        <span class="clink-arrow">↗</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="ft-left">© 2025 Kitiya Poomiphated — All rights reserved</span>
+  <span class="ft-right">BUILT WITH <span>♥</span> · CONTENT CREATOR PORTFOLIO</span>
+</footer>
+
+<!-- MODAL -->
+<div class="overlay" id="ov">
+  <div class="modal">
+    <button class="modal-close" id="mc">×</button>
+    <div class="modal-thumb" id="mt"></div>
+    <div class="modal-body">
+      <p class="modal-cat" id="mcat"></p>
+      <h2 class="modal-title" id="mtit"></h2>
+      <p class="modal-desc" id="mdesc"></p>
+      <div class="modal-meta">
+        <div class="meta-item"><div class="meta-label">Tools</div><div class="meta-val" id="mtools"></div></div>
+        <div class="meta-item"><div class="meta-label">Duration</div><div class="meta-val" id="mdur"></div></div>
+        <div class="meta-item"><div class="meta-label">Role</div><div class="meta-val" id="mrole"></div></div>
+        <div class="meta-item"><div class="meta-label">Result</div><div class="meta-val" id="mres"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT BUTTON -->
+<button class="edit-btn" id="editBtn">✏️ Edit Mode</button>
+<div class="edit-hint" id="editHint">คลิกข้อความที่ต้องการแก้ไขได้เลย — กด ESC หรือคลิกปุ่มอีกครั้งเพื่อออก</div>
+
+<script>
+// Custom cursor
+const cur = document.getElementById('cur');
+const curR = document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cur.style.left=mx+'px'; cur.style.top=my+'px'; });
+(function ring(){ rx+=(mx-rx)*0.1; ry+=(my-ry)*0.1; curR.style.left=rx+'px'; curR.style.top=ry+'px'; requestAnimationFrame(ring); })();
+document.querySelectorAll('a,button,.work,.ftab').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ cur.style.width='20px'; cur.style.height='20px'; cur.style.background='#fff'; curR.style.width='52px'; curR.style.height='52px'; });
+  el.addEventListener('mouseleave',()=>{ cur.style.width='12px'; cur.style.height='12px'; cur.style.background='var(--orange)'; curR.style.width='36px'; curR.style.height='36px'; });
+});
+
+// Marquee
+const words = ['Content Event','Script Writing','Storyboard','TikTok Creator','On-Camera Talent','Field Producer','Content Strategy','Report & Analytics'];
+const mq = document.getElementById('mq');
+let html = '';
+for(let i=0;i<3;i++) words.forEach(w=>{ html += `<span>${w}</span>`; });
+mq.innerHTML = html;
+
+// Filter
+document.querySelectorAll('.ftab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.ftab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const f=tab.dataset.f;
+    document.querySelectorAll('.work').forEach(w=>{
+      w.style.display = (f==='all'||w.dataset.c===f) ? 'block' : 'none';
+    });
+  });
+});
+
+// Modal
+const ov=document.getElementById('ov');
+document.querySelectorAll('.work').forEach(w=>{
+  w.addEventListener('click', function(e){
+    if(document.body.classList.contains('edit-mode') && e.target.dataset.editable !== undefined) return;
+    if(document.body.classList.contains('edit-mode')) return;
+    document.getElementById('mcat').textContent=w.dataset.cl||'';
+    document.getElementById('mtit').textContent=w.dataset.t||'';
+    document.getElementById('mdesc').textContent=w.dataset.d||'';
+    document.getElementById('mtools').textContent=w.dataset.tools||'—';
+    document.getElementById('mdur').textContent=w.dataset.dur||'—';
+    document.getElementById('mrole').textContent=w.dataset.role||'—';
+    document.getElementById('mres').textContent=w.dataset.res||'—';
+    const mt=document.getElementById('mt');
+    mt.className='modal-thumb '+(w.dataset.g||'g1');
+    mt.innerHTML=`<span style="font-size:56px">${w.dataset.e||'📁'}</span>`;
+    ov.classList.add('on');
+  });
+});
+document.getElementById('mc').addEventListener('click',()=>ov.classList.remove('on'));
+ov.addEventListener('click',e=>{ if(e.target===ov) ov.classList.remove('on'); });
+
+// Edit Mode
+const editBtn = document.getElementById('editBtn');
+const editHint = document.getElementById('editHint');
+const editables = document.querySelectorAll('[data-editable]');
+
+function enableEdit() {
+  document.body.classList.add('edit-mode');
+  editables.forEach(el => el.setAttribute('contenteditable','true'));
+  editBtn.textContent = '✅ Done';
+  editBtn.classList.add('active');
+  editHint.classList.add('show');
+}
+function disableEdit() {
+  document.body.classList.remove('edit-mode');
+  editables.forEach(el => el.setAttribute('contenteditable','false'));
+  editBtn.textContent = '✏️ Edit Mode';
+  editBtn.classList.remove('active');
+  editHint.classList.remove('show');
+}
+
+editBtn.addEventListener('click', () => {
+  document.body.classList.contains('edit-mode') ? disableEdit() : enableEdit();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && document.body.classList.contains('edit-mode')) disableEdit();
+});
+</script>
+</body>
+</html>
